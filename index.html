@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UKG Email Signature Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Aptos, Arial, sans-serif;
+            background-color: #f9fafb;
+            color: #374151;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        .header {
+            background-color: #005151;
+            color: white;
+            padding: 25px 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: clamp(24px, 4vw, 32px);
+            margin-bottom: 10px;
+            font-family: Aptos, Arial, sans-serif;
+        }
+        .header p {
+            font-size: clamp(14px, 2.5vw, 18px);
+            font-family: Aptos, Arial, sans-serif;
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 1024px) {
+            .main-content {
+                gap: 20px;
+            }
+        }
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .container {
+                padding: 10px;
+            }
+            .header {
+                padding: 20px 10px;
+                margin-bottom: 20px;
+            }
+        }
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        @media (max-width: 768px) {
+            .form-section {
+                padding: 20px;
+            }
+        }
+        @media (max-width: 480px) {
+            .form-section {
+                padding: 15px;
+            }
+        }
+        .form-section h2 {
+            color: #005151;
+            margin-bottom: 20px;
+            font-size: clamp(20px, 3vw, 24px);
+            font-family: Aptos, Arial, sans-serif;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #005151;
+            font-weight: 600;
+            font-family: Aptos, Arial, sans-serif;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 4px;
+            font-size: 16px;
+            font-family: Aptos, Arial, sans-serif;
+            transition: border-color 0.2s ease;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #005151;
+            box-shadow: 0 0 0 3px rgba(0, 81, 81, 0.1);
+        }
+        .optional-section {
+            background-color: #d6f5f1;
+            padding: 18px;
+            margin-top: 25px;
+            border-left: 4px solid #005151;
+            border-radius: 0 4px 4px 0;
+        }
+        .optional-section h3 {
+            color: #005151;
+            margin-bottom: 15px;
+            font-family: Aptos, Arial, sans-serif;
+            font-size: 18px;
+        }
+        .checkbox-group {
+            margin-bottom: 15px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.1);
+        }
+        .checkbox-group label {
+            font-family: Aptos, Arial, sans-serif;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .preview-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        @media (max-width: 768px) {
+            .preview-section {
+                position: static;
+                padding: 20px;
+            }
+        }
+        @media (max-width: 480px) {
+            .preview-section {
+                padding: 15px;
+            }
+        }
+        .preview-section h2 {
+            color: #005151;
+            margin-bottom: 20px;
+            font-size: clamp(20px, 3vw, 24px);
+            font-family: Aptos, Arial, sans-serif;
+        }
+        #signaturePreview {
+            border: 1px solid #e5e7eb;
+            padding: 15px;
+            background-color: #f9fafb;
+            min-height: 200px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .copy-button {
+            background-color: #e5ff1f;
+            color: #13352c;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            width: 100%;
+            font-family: Aptos, Arial, sans-serif;
+            transition: all 0.2s ease;
+        }
+        .copy-button:hover {
+            background-color: #d4f017;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .copy-button:active {
+            transform: translateY(0);
+        }
+        .copy-button.success {
+            background-color: #10b981;
+            color: white;
+        }
+        .instructions {
+            background-color: #fef3c7;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-left: 4px solid #f59e0b;
+            border-radius: 0 4px 4px 0;
+        }
+        .instructions h2 {
+            color: #92400e;
+            margin-bottom: 15px;
+            font-family: Aptos, Arial, sans-serif;
+            font-size: clamp(18px, 2.5vw, 20px);
+        }
+        .instructions ol {
+            margin-left: 20px;
+            color: #92400e;
+            font-family: Aptos, Arial, sans-serif;
+        }
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        .alert {
+            background-color: #dbeafe;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-family: Aptos, Arial, sans-serif;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* Signature table responsiveness */
+        @media (max-width: 480px) {
+            #signaturePreview table {
+                font-size: 9pt !important;
+            }
+            #signaturePreview img {
+                height: 80px !important;
+                width: auto !important;
+            }
+        }
+        
+        /* Focus indicators for accessibility */
+        .form-group input:focus,
+        .checkbox-group input:focus,
+        .copy-button:focus {
+            outline: 2px solid #005151;
+            outline-offset: 2px;
+        }
+        
+        /* Print styles */
+        @media print {
+            .form-section,
+            .instructions,
+            .copy-button {
+                display: none;
+            }
+            .preview-section {
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+        }
+
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>UKG Email Signature Generator</h1>
+        <p><strong>Keep it simple, consistent, and on-brand—generate your UKG email signature in seconds.</strong></p>
+    </div>
+
+    <div class="container">
+        <div class="instructions">
+            <h2>How to use this tool</h2>
+            <ol>
+                <li>Fill in your information in the form below</li>
+                <li>Check the box if you want to include the optional section</li>
+                <li>Your signature will appear in the preview on the right</li>
+                <li>Click "Copy signature" when you're ready</li>
+                <li>Paste into your email client's signature settings</li>
+            </ol>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <h2>Your information</h2>
+                
+                <div class="form-group">
+                    <label for="fullName">Full name *</label>
+                    <input type="text" id="fullName" placeholder="Jane Smith" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="pronouns">Pronouns (optional)</label>
+                    <input type="text" id="pronouns" placeholder="she/her">
+                </div>
+
+                <div class="form-group">
+                    <label for="jobTitle">Job title *</label>
+                    <input type="text" id="jobTitle" placeholder="Senior Product Manager" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Mobile phone (optional)</label>
+                    <input type="text" id="phone" placeholder="+1 555-123-4567">
+                </div>
+
+                <div class="form-group">
+                    <label for="location">Location *</label>
+                    <input type="text" id="location" placeholder="Boston, MA" required>
+                </div>
+
+                <div class="optional-section">
+                    <h3>Optional section</h3>
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" id="includeOptional">
+                            Include optional messaging section
+                        </label>
+                    </div>
+                    
+                    <div id="optionalFields" style="display: none;">
+                        <div class="form-group">
+                            <label for="optionalText">Optional message</label>
+                            <input type="text" id="optionalText" placeholder="Member of Pride@UKG ERG">
+                        </div>
+                        <div class="form-group">
+                            <label for="optionalLinkText">Link text (optional)</label>
+                            <input type="text" id="optionalLinkText" placeholder="View my calendar availability">
+                        </div>
+                        <div class="form-group">
+                            <label for="optionalLinkUrl">Link URL (optional)</label>
+                            <input type="text" id="optionalLinkUrl" placeholder="https://calendly.com/yourname">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h2>Preview</h2>
+                <div class="alert">
+                    <strong>Tip:</strong> Your signature will look exactly like this when pasted into your email client.
+                </div>
+                <div id="signaturePreview">
+                    <p style="color: #6b7280; text-align: center; font-family: Aptos, Arial, sans-serif;">Fill in the form to see your signature</p>
+                </div>
+                <button class="copy-button" onclick="copySignature()">Copy signature</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show/hide optional fields
+        document.getElementById('includeOptional').addEventListener('change', function() {
+            const optionalFields = document.getElementById('optionalFields');
+            if (this.checked) {
+                optionalFields.style.display = 'block';
+                optionalFields.style.animation = 'fadeIn 0.3s ease-in';
+            } else {
+                optionalFields.style.display = 'none';
+            }
+            generateSignature();
+        });
+
+        // Update preview on input change
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', generateSignature);
+        });
+
+        function generateSignature() {
+            const fullName = document.getElementById('fullName').value || document.getElementById('fullName').placeholder;
+            const pronouns = document.getElementById('pronouns').value;
+            const jobTitle = document.getElementById('jobTitle').value || document.getElementById('jobTitle').placeholder;
+            const phone = document.getElementById('phone').value;
+            const location = document.getElementById('location').value || document.getElementById('location').placeholder;
+            const includeOptional = document.getElementById('includeOptional').checked;
+            const optionalText = document.getElementById('optionalText').value || document.getElementById('optionalText').placeholder;
+            const optionalLinkText = document.getElementById('optionalLinkText').value;
+            const optionalLinkUrl = document.getElementById('optionalLinkUrl').value;
+
+            let signature = `
+                <table cellpadding="0" cellspacing="0" border="0" style="font-family: Aptos, Arial, sans-serif; max-width: 650px; margin: 0; padding: 0; border-collapse: collapse; font-size: 10pt; width: 100%;">
+                    <!-- Main signature content -->
+                    <tr>
+                        <td colspan="2" style="padding: 16px 0; position: relative; background-color: #ffffff;">
+                            <table cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse;">
+                                <tr>
+                                    <!-- UKG Logo -->
+                                    <td style="width: 120px; vertical-align: top; padding-right: 16px; min-width: 120px;">
+                                        <img src="https://preview.web.ukg.com/email/templates/responsive/images/ukg-logo-email-signature.png" alt="UKG" style="height: 110px; width: auto; display: block; max-width: 100%;" />
+                                    </td>
+
+                                    <!-- Contact Information -->
+                                    <td style="vertical-align: top; font-family: Aptos, Arial, sans-serif; font-size: 10pt; width: 100%;">
+                                        <div>
+                                            <div style="font-weight: 600; color: #005151; margin-bottom: 4px; line-height: 1.3; font-family: Aptos, Arial, sans-serif; font-size: 10pt; word-wrap: break-word;">
+                                                ${fullName} ${pronouns ? `<span style="font-weight: 400; color: #6b7280;">(${pronouns})</span>` : ''}
+                                            </div>
+                                            <div style="color: #005151; font-weight: 500; line-height: 1.3; margin-bottom: 4px; font-family: Aptos, Arial, sans-serif; font-size: 10pt; word-wrap: break-word;">
+                                                ${jobTitle}
+                                            </div>
+                                            <div style="color: #6b7280; line-height: 1.3; margin-bottom: 4px; font-family: Aptos, Arial, sans-serif; font-size: 10pt; word-wrap: break-word;">
+                                                ${phone ? `<span style="color: #6b7280;">M</span> <span style="color: #6b7280;">${phone}</span> <span style="color: #6b7280;">| ${location}</span>` : `<span style="color: #6b7280;">${location}</span>`}
+                                            </div>
+                                            
+                                            <!-- UKG Info and Social Links -->
+                                            <div style="color: #6b7280; margin-bottom: 4px; line-height: 1.3; font-weight: 600; font-family: Aptos, Arial, sans-serif; font-size: 10pt; word-wrap: break-word;">
+                                                HR, Pay, &amp; Workforce Management 
+                                                <span style="color: #005151; font-size: 10pt; margin: 0 8px;">▸</span> 
+                                                <a href="https://ukg.com" style="color: #005151; text-decoration: underline; font-weight: 600;"><font color="#005151">ukg.com</font></a>
+                                            </div>
+
+                                            <!-- Social Links -->
+                                            <div style="line-height: 1.3; font-family: Aptos, Arial, sans-serif; font-size: 10pt; word-wrap: break-word;">
+                                                <a href="https://linkedin.com/company/ukg" style="color: #005151; text-decoration: underline; font-weight: 500;"><font color="#005151">LinkedIn</font></a> |
+                                                <a href="https://youtube.com/@ukginc" style="color: #005151; text-decoration: underline; font-weight: 500;"><font color="#005151">YouTube</font></a> |
+                                                <a href="https://instagram.com/ukginc" style="color: #005151; text-decoration: underline; font-weight: 500;"><font color="#005151">Instagram</font></a> |
+                                                <a href="https://tiktok.com/@ukginc" style="color: #005151; text-decoration: underline; font-weight: 500;"><font color="#005151">TikTok</font></a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>`;
+
+            if (includeOptional) {
+                signature += `
+                    <!-- Optional non-contact messaging section -->
+                    <tr>
+                        <td colspan="2" style="padding: 16px; background-color: #005151; font-family: Aptos, Arial, sans-serif; font-size: 10pt;" bgcolor="#005151">
+                            <div style="color: #ffffff; line-height: 1.4; font-family: Aptos, Arial, sans-serif; font-size: 10pt;">
+                                <div style="margin-bottom: 8px; color: #ffffff; word-wrap: break-word;">
+                                    <font color="#ffffff">${optionalText}</font>
+                                </div>`;
+                
+                if (optionalLinkText && optionalLinkUrl) {
+                    signature += `
+                                <div style="word-wrap: break-word;">
+                                    <a href="${optionalLinkUrl}" style="color: #e3e829; text-decoration: underline; font-weight: 500;"><font color="#e3e829">${optionalLinkText}</font></a>
+                                </div>`;
+                }
+                
+                signature += `
+                            </div>
+                        </td>
+                    </tr>`;
+            }
+
+            signature += `
+                </table>`;
+
+            document.getElementById('signaturePreview').innerHTML = signature;
+        }
+
+        function copySignature() {
+            const signatureHTML = document.getElementById('signaturePreview').innerHTML;
+            
+            // Try modern clipboard API first
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(signatureHTML).then(() => {
+                    showCopySuccess();
+                }).catch(() => {
+                    fallbackCopy(signatureHTML);
+                });
+            } else {
+                fallbackCopy(signatureHTML);
+            }
+        }
+
+        function fallbackCopy(content) {
+            // Create a temporary element to select and copy
+            const temp = document.createElement('div');
+            temp.innerHTML = content;
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            
+            // Select the content
+            const range = document.createRange();
+            range.selectNode(temp);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            
+            // Copy to clipboard
+            try {
+                document.execCommand('copy');
+                showCopySuccess();
+            } catch (err) {
+                alert('Failed to copy. Please try selecting the preview and copying manually.');
+            }
+            
+            // Clean up
+            window.getSelection().removeAllRanges();
+            document.body.removeChild(temp);
+        }
+
+        function showCopySuccess() {
+            // Update button to show success
+            const button = document.querySelector('.copy-button');
+            const originalText = button.textContent;
+            button.textContent = '✓ Copied!';
+            button.classList.add('success');
+            
+            // Reset button after 3 seconds
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.classList.remove('success');
+            }, 3000);
+        }
+
+        // Generate initial preview on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            generateSignature();
+        });
+
+        // Add keyboard navigation support
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                e.preventDefault();
+                copySignature();
+            }
+        });
+    </script>
+</body>
+</html>
